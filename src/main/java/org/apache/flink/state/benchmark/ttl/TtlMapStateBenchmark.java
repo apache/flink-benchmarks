@@ -25,7 +25,6 @@ import org.apache.flink.state.benchmark.StateBenchmarkBase;
 
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.Level;
-import org.openjdk.jmh.annotations.OperationsPerInvocation;
 import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.infra.Blackhole;
 import org.openjdk.jmh.runner.Runner;
@@ -115,9 +114,9 @@ public class TtlMapStateBenchmark extends TtlStateBenchmarkBase {
         return mapState.isEmpty();
     }
 
+    /** One operation scans one map, including when all its entries have expired. */
     @Benchmark
-    @OperationsPerInvocation(MAP_KEY_COUNT)
-    public void mapIterator(StateBenchmarkBase.KeyValue keyValue, Blackhole bh) throws Exception {
+    public void mapScan(StateBenchmarkBase.KeyValue keyValue, Blackhole bh) throws Exception {
         keyedStateBackend.setCurrentKey(keyValue.setUpKey);
         Iterator<Map.Entry<Long, Double>> iterator = mapState.iterator();
         while (iterator.hasNext()) {
