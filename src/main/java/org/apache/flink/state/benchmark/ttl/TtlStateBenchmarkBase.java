@@ -27,6 +27,7 @@ import org.apache.flink.state.benchmark.StateBenchmarkBase;
 import org.openjdk.jmh.annotations.Param;
 
 import java.time.Duration;
+import java.util.concurrent.atomic.AtomicLong;
 
 /** The base class for state tests with ttl. */
 public class TtlStateBenchmarkBase extends StateBenchmarkBase {
@@ -78,7 +79,8 @@ public class TtlStateBenchmarkBase extends StateBenchmarkBase {
     }
 
     protected void setTtlWhenInitialization() {
-        timeProvider.setCurrentTimestamp(random.nextLong(initialTime + 1));
+        // All initial entries must still be live when the clock reaches initialTime.
+        timeProvider.setCurrentTimestamp(random.nextLong(1, initialTime + 1));
     }
 
     protected void finishInitialization() {
@@ -91,19 +93,20 @@ public class TtlStateBenchmarkBase extends StateBenchmarkBase {
 
     static class ControllableTtlTimeProvider implements TtlTimeProvider {
 
-        long current = 0L;
+        // RocksDB compaction can read the clock from a background thread.
+        private final AtomicLong current = new AtomicLong();
 
         @Override
         public long currentTimestamp() {
-            return current;
+            return current.get();
         }
 
         public void setCurrentTimestamp(long value) {
-            current = value;
+            current.set(value);
         }
 
         public void advanceTimestamp(long value) {
-            current += value;
+            current.addAndGet(value);
         }
     }
 }

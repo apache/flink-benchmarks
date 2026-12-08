@@ -18,6 +18,7 @@
 
 package org.apache.flink.state.benchmark.ttl;
 
+import org.apache.flink.annotation.VisibleForTesting;
 import org.apache.flink.api.common.state.ListState;
 import org.apache.flink.api.common.state.ListStateDescriptor;
 import org.apache.flink.state.benchmark.StateBenchmarkBase;
@@ -74,11 +75,17 @@ public class TtlListStateBenchmark extends TtlStateBenchmarkBase {
 
     @Setup(Level.Iteration)
     public void setUpPerIteration() throws Exception {
-        for (int i = 0; i < SETUP_KEY_COUNT; ++i) {
+        setUpPerIteration(SETUP_KEY_COUNT);
+    }
+
+    @VisibleForTesting
+    void setUpPerIteration(int keyCount) throws Exception {
+        for (int i = 0; i < keyCount; ++i) {
             keyedStateBackend.setCurrentKey((long) i);
             setTtlWhenInitialization();
             listState.add(random.nextLong());
         }
+        finishInitialization();
         // make sure only one sst file left, so all get invocation will access this single file,
         // to prevent the spike caused by different key distribution in multiple sst files,
         // the more access to the older sst file, the lower throughput will be.
