@@ -22,6 +22,7 @@ import org.apache.flink.benchmark.functions.IntegerLongSource;
 import org.apache.flink.configuration.CheckpointingOptions;
 import org.apache.flink.configuration.Configuration;
 import org.apache.flink.configuration.StateBackendOptions;
+import org.apache.flink.core.fs.Path;
 import org.apache.flink.streaming.api.datastream.DataStreamSource;
 import org.apache.flink.util.FileUtils;
 
@@ -62,7 +63,7 @@ public class StateBackendBenchmarkBase extends BenchmarkBase {
             }
 
             Configuration configuration = Configuration.fromMap(env.getConfiguration().toMap());
-            String checkpointDataUri = "file://" + checkpointDir.getAbsolutePath();
+            String checkpointDataUri = Path.fromLocalFile(checkpointDir).toString();
             switch (stateBackend) {
                 case MEMORY:
                     configuration.set(StateBackendOptions.STATE_BACKEND, "hashmap");
@@ -71,21 +72,29 @@ public class StateBackendBenchmarkBase extends BenchmarkBase {
                 case FS:
                     configuration.set(StateBackendOptions.STATE_BACKEND, "hashmap");
                     configuration.set(CheckpointingOptions.CHECKPOINT_STORAGE, "filesystem");
+                    configuration.set(
+                            CheckpointingOptions.CHECKPOINTS_DIRECTORY, checkpointDataUri);
                     break;
                 case ROCKS:
                     configuration.set(StateBackendOptions.STATE_BACKEND, "rocksdb");
                     configuration.set(CheckpointingOptions.CHECKPOINT_STORAGE, "filesystem");
+                    configuration.set(
+                            CheckpointingOptions.CHECKPOINTS_DIRECTORY, checkpointDataUri);
                     configuration.set(CheckpointingOptions.INCREMENTAL_CHECKPOINTS, false);
                     break;
                 case ROCKS_INC:
                     configuration.set(StateBackendOptions.STATE_BACKEND, "rocksdb");
                     configuration.set(CheckpointingOptions.CHECKPOINT_STORAGE, "filesystem");
+                    configuration.set(
+                            CheckpointingOptions.CHECKPOINTS_DIRECTORY, checkpointDataUri);
                     configuration.set(CheckpointingOptions.INCREMENTAL_CHECKPOINTS, true);
                     break;
                 default:
                     throw new UnsupportedOperationException(
                             "Unknown state backend: " + stateBackend);
             }
+            // The job configuration overrides the state backend of the cluster configuration.
+            env.configure(configuration);
 
             // default character
             // env.setStreamTimeCharacteristic(TimeCharacteristic.EventTime);
