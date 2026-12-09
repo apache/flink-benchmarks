@@ -59,7 +59,7 @@ under the License.
 		<avro.version>1.11.1</avro.version>
 		<mockito.version>3.4.6</mockito.version>
 		<maven.exec.version>3.3.0</maven.exec.version>
-		<maven.compiler.version>3.8.0</maven.compiler.version>
+		<maven.compiler.version>3.16.0</maven.compiler.version>
 		<chill.version>0.7.6</chill.version>
 		<thrift.version>0.13.0</thrift.version>
 		<protobuf.version>3.21.7</protobuf.version>
@@ -73,7 +73,7 @@ under the License.
         <!-- The spotless related.-->
         <checkstyle.version>10.18.2</checkstyle.version>
         <spotless.skip>false</spotless.skip>
-        <spotless.version>2.43.0</spotless.version>
+        <spotless.version>2.46.1</spotless.version>
         <spotless.scalafmt.version>3.4.3</spotless.scalafmt.version>
         <spotless.delimiter>package</spotless.delimiter>
         <spotless.license.header>
@@ -462,7 +462,7 @@ under the License.
 					<plugin>
 						<groupId>org.apache.maven.plugins</groupId>
 						<artifactId>maven-shade-plugin</artifactId>
-						<version>3.2.0</version>
+						<version>3.6.1</version>
 						<executions>
 							<execution>
 								<phase>package</phase>
@@ -557,7 +557,7 @@ under the License.
 					<plugin>
 						<groupId>org.apache.maven.plugins</groupId>
 						<artifactId>maven-shade-plugin</artifactId>
-						<version>3.2.0</version>
+						<version>3.6.1</version>
 						<executions>
 							<execution>
 								<phase>package</phase>
@@ -759,7 +759,7 @@ under the License.
 			<plugin>
 				<groupId>org.apache.rat</groupId>
 				<artifactId>apache-rat-plugin</artifactId>
-				<version>0.13</version>
+				<version>0.17</version>
 				<inherited>false</inherited>
 				<executions>
 					<execution>
@@ -771,57 +771,27 @@ under the License.
 				</executions>
 				<configuration>
 					<excludeSubProjects>false</excludeSubProjects>
-					<numUnapprovedLicenses>0</numUnapprovedLicenses>
-					<licenses>
-						<!-- Enforce this license:
-							Licensed to the Apache Software Foundation (ASF) under one
-							or more contributor license agreements.  See the NOTICE file
-							distributed with this work for additional information
-							regarding copyright ownership.  The ASF licenses this file
-							to you under the Apache License, Version 2.0 (the
-							"License"); you may not use this file except in compliance
-							with the License.  You may obtain a copy of the License at
-							  http://www.apache.org/licenses/LICENSE-2.0
-							Unless required by applicable law or agreed to in writing,
-							software distributed under the License is distributed on an
-							"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-							KIND, either express or implied.  See the License for the
-							specific language governing permissions and limitations
-							under the License.
-						-->
-						<license implementation="org.apache.rat.analysis.license.SimplePatternBasedLicense">
-							<licenseFamilyCategory>AL2 </licenseFamilyCategory>
-							<licenseFamilyName>Apache License 2.0</licenseFamilyName>
-							<notes />
-							<patterns>
-								<pattern>Licensed to the Apache Software Foundation (ASF) under one</pattern>
-							</patterns>
-						</license>
-					</licenses>
-					<licenseFamilies>
-						<licenseFamily implementation="org.apache.rat.license.SimpleLicenseFamily">
-							<familyName>Apache License 2.0</familyName>
-						</licenseFamily>
-					</licenseFamilies>
-					<excludes>
+					<counterMax>Unapproved:0</counterMax>
+					<config>${project.basedir}/tools/maven/rat-config.xml</config>
+					<inputExcludes>
 						<!-- Additional files like .gitignore etc.-->
-						<exclude>**/.*/**</exclude>
-						<exclude>**/*.prefs</exclude>
-						<exclude>**/*.log</exclude>
+						<inputExclude>**/.*/**</inputExclude>
+						<inputExclude>**/*.prefs</inputExclude>
+						<inputExclude>**/*.log</inputExclude>
 
 						<!-- Administrative files in the main trunk. -->
-						<exclude>**/README.md</exclude>
-						<exclude>.github/**</exclude>
+						<inputExclude>**/README.md</inputExclude>
+						<inputExclude>.github/**</inputExclude>
 						<!-- Build files -->
-						<exclude>**/*.iml</exclude>
+						<inputExclude>**/*.iml</inputExclude>
 						<!-- Generated content -->
-						<exclude>out/**</exclude>
-						<exclude>**/target/**</exclude>
+						<inputExclude>out/**</inputExclude>
+						<inputExclude>**/target/**</inputExclude>
 						<!-- manually installed version on travis -->
-						<exclude>apache-maven-3.2.5/**</exclude>
+						<inputExclude>apache-maven-3.2.5/**</inputExclude>
 						<!-- PyCharm -->
-						<exclude>**/.idea/**</exclude>
-					</excludes>
+						<inputExclude>**/.idea/**</inputExclude>
+					</inputExcludes>
 				</configuration>
 			</plugin>
 
