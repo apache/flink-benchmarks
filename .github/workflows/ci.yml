@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-26.04
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       # FLINK-39787: GitHub-hosted Azure runners assign a VM hostname whose
       # reverse DNS returns an internal cloudapp.net FQDN. The SSL benchmarks
@@ -42,16 +42,16 @@ jobs:
           getent hosts 127.0.0.1
 
       - name: Set JDK
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           java-version: 17
           distribution: 'temurin'
           cache: 'maven'
 
-      - name: Set Maven 3.8.6
-        uses: stCarolas/setup-maven@v5
+      - name: Set Maven 3.9.16
+        uses: stCarolas/setup-maven@v5.1
         with:
-          maven-version: 3.8.6
+          maven-version: 3.9.16
 
       - name: Install prerequisites
         run: |
