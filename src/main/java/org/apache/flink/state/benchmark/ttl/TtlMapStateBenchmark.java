@@ -18,13 +18,13 @@
 
 package org.apache.flink.state.benchmark.ttl;
 
+import org.apache.flink.annotation.VisibleForTesting;
 import org.apache.flink.api.common.state.MapState;
 import org.apache.flink.api.common.state.MapStateDescriptor;
 import org.apache.flink.state.benchmark.StateBenchmarkBase;
 
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.Level;
-import org.openjdk.jmh.annotations.OperationsPerInvocation;
 import org.openjdk.jmh.annotations.Setup;
 import org.openjdk.jmh.infra.Blackhole;
 import org.openjdk.jmh.runner.Runner;
@@ -60,6 +60,11 @@ public class TtlMapStateBenchmark extends TtlStateBenchmarkBase {
 
     @Setup
     public void setUp() throws Exception {
+        setUp(SETUP_KEY_COUNT);
+    }
+
+    @VisibleForTesting
+    void setUp(int keyCount) throws Exception {
         keyedStateBackend = createKeyedStateBackend();
         mapState =
                 getMapState(
@@ -69,7 +74,7 @@ public class TtlMapStateBenchmark extends TtlStateBenchmarkBase {
         for (int i = 0; i < MAP_KEY_COUNT; ++i) {
             dummyMaps.put(MAP_KEYS.get(i), random.nextDouble());
         }
-        for (int i = 0; i < SETUP_KEY_COUNT; ++i) {
+        for (int i = 0; i < keyCount; ++i) {
             keyedStateBackend.setCurrentKey((long) i);
             for (int j = 0; j < MAP_KEY_COUNT; j++) {
                 setTtlWhenInitialization();
@@ -77,6 +82,7 @@ public class TtlMapStateBenchmark extends TtlStateBenchmarkBase {
             }
         }
         keyIndex = new AtomicInteger();
+        finishInitialization();
     }
 
     @Setup(Level.Iteration)
@@ -108,9 +114,9 @@ public class TtlMapStateBenchmark extends TtlStateBenchmarkBase {
         return mapState.isEmpty();
     }
 
+    /** One operation scans one map, including when all its entries have expired. */
     @Benchmark
-    @OperationsPerInvocation(MAP_KEY_COUNT)
-    public void mapIterator(StateBenchmarkBase.KeyValue keyValue, Blackhole bh) throws Exception {
+    public void mapScan(StateBenchmarkBase.KeyValue keyValue, Blackhole bh) throws Exception {
         keyedStateBackend.setCurrentKey(keyValue.setUpKey);
         Iterator<Map.Entry<Long, Double>> iterator = mapState.iterator();
         while (iterator.hasNext()) {

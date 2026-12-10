@@ -18,6 +18,7 @@
 
 package org.apache.flink.state.benchmark;
 
+import org.apache.flink.annotation.VisibleForTesting;
 import org.apache.flink.benchmark.BenchmarkBase;
 import org.apache.flink.config.ConfigUtil;
 import org.apache.flink.config.StateBenchmarkOptions;
@@ -70,7 +71,12 @@ public class StateBenchmarkBase extends BenchmarkBase {
     protected KeyedStateBackend<Long> createKeyedStateBackend(TtlTimeProvider ttlTimeProvider)
             throws Exception {
         return StateBackendBenchmarkUtils.createKeyedStateBackend(
-                backendType, createStateDataDir());
+                backendType, getStateDataDir(), ttlTimeProvider);
+    }
+
+    @VisibleForTesting
+    protected File getStateDataDir() throws IOException {
+        return createStateDataDir();
     }
 
     public static File createStateDataDir() throws IOException {
