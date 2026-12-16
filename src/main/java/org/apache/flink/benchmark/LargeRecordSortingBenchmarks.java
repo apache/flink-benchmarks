@@ -56,6 +56,7 @@ import java.io.Serializable;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Objects;
+import java.util.Random;
 import java.util.Set;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
@@ -240,6 +241,12 @@ public class LargeRecordSortingBenchmarks extends BenchmarkBase {
 
         private static final byte[] SPILLING_THREAD_PAYLOAD = new byte[SPILLING_THREAD_RECORD_SIZE];
         private static final byte[] GATEWAY_PAYLOAD = new byte[GATEWAY_RECORD_SIZE];
+
+        static {
+            Random random = new Random(42);
+            random.nextBytes(SPILLING_THREAD_PAYLOAD);
+            random.nextBytes(GATEWAY_PAYLOAD);
+        }
 
         private final long numberOfRecords;
         private long generatedRecords;
