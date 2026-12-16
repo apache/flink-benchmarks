@@ -44,6 +44,7 @@ import org.apache.flink.util.SplittableIterator;
 import org.junit.Assert;
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.OperationsPerInvocation;
+import org.openjdk.jmh.annotations.OutputTimeUnit;
 import org.openjdk.jmh.annotations.State;
 import org.openjdk.jmh.runner.Runner;
 import org.openjdk.jmh.runner.RunnerException;
@@ -57,6 +58,7 @@ import java.util.Iterator;
 import java.util.Objects;
 import java.util.Set;
 
+import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.openjdk.jmh.annotations.Scope.Thread;
 
 /**
@@ -64,6 +66,7 @@ import static org.openjdk.jmh.annotations.Scope.Thread;
  * SpillingThread} ({@code > 10 MiB} records fitting in a sort buffer) and {@code
  * SorterInputGateway} (records exceeding a sort buffer's capacity) concurrently.
  */
+@OutputTimeUnit(SECONDS)
 public class LargeRecordSortingBenchmarks extends BenchmarkBase {
 
     private static final int RECORDS_PER_INVOCATION = 16;
